@@ -1,0 +1,3617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智能SOP系统</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary-color: #00529B;
+      --secondary-color: #4CAF50;
+      --background-color: #F5F7FA;
+      --card-background: #FFFFFF;
+      --text-color: #333333;
+      --text-light: #666666;
+      --border-color: #E0E0E0;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      --border-radius: 8px;
+      --font-family: 'Microsoft JhengHei', '微軟正黑體', sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--background-color);
+      color: var(--text-color);
+      line-height: 1.6;
+      min-width: 1200px;
+    }
+
+    .login-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+
+    .login-card {
+      background-color: var(--card-background);
+      border-radius: var(--border-radius);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      padding: 40px;
+      width: 400px;
+      text-align: center;
+    }
+
+    .login-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: var(--primary-color);
+      margin-bottom: 30px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .form-group {
+      text-align: left;
+    }
+
+    .form-label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: bold;
+      color: var(--text-light);
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-family: var(--font-family);
+      font-size: 14px;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(0, 82, 155, 0.1);
+    }
+
+    .login-btn {
+      background: linear-gradient(135deg, var(--primary-color), #0077CC);
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 4px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .login-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 82, 155, 0.3);
+    }
+
+    .login-error {
+      color: #f44336;
+      font-size: 12px;
+      margin-top: 10px;
+    }
+
+    .header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background-color: var(--primary-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 24px;
+      z-index: 1000;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: white;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .logo i {
+      font-size: 18px;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: white;
+      font-size: 14px;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      text-decoration: none;
+    }
+
+    .nav-item:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-item.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      font-weight: bold;
+    }
+
+    .language-menu {
+      position: relative;
+    }
+
+    .language-switch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: white;
+      font-size: 14px;
+      padding: 6px 12px;
+      border: 1px solid white;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      background: none;
+      font-family: var(--font-family);
+    }
+
+    .language-switch:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .language-dropdown {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background-color: white;
+      border-radius: 4px;
+      box-shadow: var(--shadow);
+      margin-top: 8px;
+      min-width: 120px;
+      display: none;
+      z-index: 1001;
+    }
+
+    .language-dropdown.active {
+      display: block;
+    }
+
+    .language-option {
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      color: var(--text-color);
+      font-size: 14px;
+    }
+
+    .language-option:hover {
+      background-color: var(--background-color);
+    }
+
+    .language-option.active {
+      background-color: #E8F0FE;
+      color: var(--primary-color);
+      font-weight: bold;
+    }
+
+    .main-content {
+      max-width: 1200px;
+      margin: 80px auto 40px;
+      padding: 0 24px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .upload-analysis-section {
+      display: flex;
+      gap: 30px;
+      margin-bottom: 40px;
+    }
+
+    .video-player-container {
+      flex: 1;
+      min-width: 400px;
+    }
+
+    .video-upload-container {
+      width: 100%;
+      border: 1px dashed var(--border-color);
+      border-radius: var(--border-radius);
+      background-color: #FAFAFA;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 300px;
+    }
+
+    .video-upload-container:hover {
+      border-color: var(--primary-color);
+    }
+
+    .upload-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .upload-icon {
+      font-size: 48px;
+      color: var(--text-light);
+    }
+
+    .upload-text {
+      font-size: 16px;
+      color: var(--text-light);
+      text-align: center;
+    }
+
+    .video-player {
+      width: 100%;
+      height: 300px;
+      background-color: #000;
+      border-radius: var(--border-radius);
+      overflow: hidden;
+      position: relative;
+      display: none;
+    }
+
+    .video-player.active {
+      display: block;
+    }
+
+    .video-player video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .video-controls {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36px;
+      background-color: rgba(0, 0, 0, 0.7);
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 12px;
+    }
+
+    .control-btn {
+      color: white;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .progress-bar {
+      flex: 1;
+      height: 4px;
+      background-color: rgba(255, 255, 255, 0.3);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 30%;
+      height: 100%;
+      background-color: white;
+    }
+
+    .time-display {
+      color: white;
+      font-size: 12px;
+      min-width: 80px;
+      text-align: right;
+    }
+
+    .analysis-config {
+      flex: 1;
+      min-width: 300px;
+    }
+
+    .card {
+      background-color: var(--card-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .config-item {
+      margin-bottom: 15px;
+    }
+
+    .config-label {
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: var(--text-light);
+    }
+
+    .config-select {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background-color: var(--card-background);
+      padding: 0 12px;
+      font-family: var(--font-family);
+      font-size: 14px;
+    }
+
+    .config-input {
+      width: 100%;
+      height: 36px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      background-color: var(--card-background);
+      padding: 0 12px;
+      font-family: var(--font-family);
+      font-size: 14px;
+    }
+
+    .config-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(0, 82, 155, 0.1);
+    }
+
+    .start-analysis-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--primary-color), #0077CC);
+      color: white;
+      border: none;
+      border-radius: var(--border-radius);
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .start-analysis-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 82, 155, 0.3);
+    }
+
+    .start-analysis-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .start-analysis-btn.analyzing {
+      background: linear-gradient(135deg, #FF9800, #FF5722);
+    }
+
+    .station-editor {
+      margin-top: 40px;
+      display: none;
+    }
+
+    .station-editor.active {
+      display: block;
+    }
+
+    .station-info {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .info-item {
+      flex: 1;
+      min-width: 150px;
+    }
+
+    .info-label {
+      font-weight: bold;
+      margin-bottom: 5px;
+      color: var(--text-light);
+      font-size: 13px;
+    }
+
+    .info-input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-family: var(--font-family);
+      font-size: 14px;
+    }
+
+    .info-input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(0, 82, 155, 0.1);
+    }
+
+    .info-select {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-family: var(--font-family);
+      font-size: 14px;
+      background-color: var(--card-background);
+    }
+
+    .steps-list {
+      margin-top: 20px;
+    }
+
+    .steps-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      cursor: pointer;
+      padding: 10px;
+      background-color: var(--background-color);
+      border-radius: 4px;
+    }
+
+    .steps-header:hover {
+      background-color: #E8F0FE;
+    }
+
+    .steps-title {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .steps-container {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .step-item {
+      background-color: var(--card-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+      border-left: 4px solid var(--primary-color);
+      width: 100%;
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .step-number {
+      font-weight: bold;
+      font-size: 16px;
+      color: var(--primary-color);
+    }
+
+    .step-time {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 14px;
+      color: var(--text-light);
+    }
+
+    .time-input {
+      width: 60px;
+      padding: 2px 4px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .step-content-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    .step-content {
+      background-color: #f8f9fa;
+      border-radius: 4px;
+      padding: 15px;
+    }
+
+    .content-label {
+      font-weight: bold;
+      margin-bottom: 5px;
+      display: block;
+      color: var(--text-light);
+    }
+
+    .content-textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-family: var(--font-family);
+      font-size: 14px;
+      resize: vertical;
+      min-height: 100px;
+    }
+
+    .content-textarea:disabled {
+      background-color: var(--background-color);
+      cursor: not-allowed;
+    }
+
+    .content-textarea:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 2px rgba(0, 82, 155, 0.1);
+    }
+
+    .step-video {
+      background-color: #f8f9fa;
+      border-radius: 4px;
+      padding: 15px;
+    }
+
+    .video-slice {
+      width: 100%;
+      height: 150px;
+      background-color: #000;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .video-slice video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .save-btn {
+      background-color: var(--secondary-color);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      float: right;
+      margin-top: 20px;
+    }
+
+    .save-btn:hover {
+      background-color: #45a049;
+    }
+
+    .save-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .electronic-sop-section {
+      display: none;
+    }
+
+    .electronic-sop-section.active {
+      display: block;
+    }
+
+    .ie-analysis-section {
+      display: none;
+    }
+
+    .ie-analysis-section.active {
+      display: block;
+    }
+
+    .sop-filter-section {
+      margin-bottom: 20px;
+    }
+
+    .sop-filters {
+      display: flex;
+      gap: 15px;
+      margin-top: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-label {
+      font-size: 14px;
+      color: var(--text-color);
+      font-weight: 500;
+    }
+
+    .sop-filter-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 14px;
+      min-width: 100px;
+    }
+
+    .sop-search-btn {
+      background-color: #4CAF50;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .sop-search-btn:hover {
+      background-color: #45a049;
+    }
+
+    .sop-list {
+      background-color: var(--card-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .sop-list-header {
+      display: grid;
+      grid-template-columns: 80px 80px 80px 100px 90px 100px 100px 90px 180px;
+      background-color: #f8f9fa;
+      padding: 12px 16px;
+      font-weight: bold;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sop-list-item {
+      display: grid;
+      grid-template-columns: 80px 80px 80px 100px 90px 100px 100px 90px 180px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sop-list-item:hover {
+      background-color: #f8f9fa;
+    }
+
+    .sop-list-cell {
+      display: flex;
+      align-items: center;
+    }
+
+    .status-active {
+      background-color: #4CAF50;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .status-pending {
+      background-color: #FF9800;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 12px;
+      font-size: 12px;
+    }
+
+    .sop-action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      transition: background-color 0.2s;
+    }
+
+    .sop-action-btn.view {
+      color: white;
+      background-color: #007bff;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .sop-action-btn.view:hover {
+      background-color: #0056b3;
+    }
+
+    .sop-action-btn.edit {
+      color: white;
+      background-color: #28a745;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .sop-action-btn.edit:hover {
+      background-color: #218838;
+    }
+
+    .sop-action-btn.delete {
+      color: white;
+      background-color: #dc3545;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .sop-action-btn.delete:hover {
+      background-color: #c82333;
+    }
+
+    .sop-action-cell {
+      display: flex;
+      justify-content: flex-start;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-tag.mp {
+      background-color: #E8F5E9;
+      color: #2E7D32;
+    }
+
+    .status-tag.eop {
+      background-color: #FFF3E0;
+      color: #E65100;
+    }
+
+    .status-tag.np {
+      background-color: #E3F2FD;
+      color: #1565C0;
+    }
+
+    .status-tag.approved {
+      background-color: #E8F5E9;
+      color: #2E7D32;
+    }
+
+    .status-tag.editing {
+      background-color: #FFF8E1;
+      color: #F57F17;
+    }
+
+    .sop-action-btn.upload {
+      color: white;
+      background-color: #FFC107;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .sop-action-btn.upload:hover {
+      background-color: #e0a800;
+    }
+
+    .sop-action-btn.export {
+      color: white;
+      background-color: #333;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .sop-action-btn.export:hover {
+      background-color: #555;
+    }
+
+    .add-sop-btn {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      float: right;
+    }
+
+    .add-sop-btn:hover {
+      background-color: #004080;
+    }
+
+    .sop-view-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .back-btn {
+      background: none;
+      border: 1px solid var(--border-color);
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-right: 20px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .back-btn:hover {
+      background-color: var(--background-color);
+    }
+
+    .sop-view-content {
+      background-color: var(--card-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    .sop-view-header-info {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sop-view-title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .sop-view-station-id {
+      font-size: 18px;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+
+    .sop-view-meta {
+      margin-bottom: 20px;
+    }
+
+    .sop-view-meta-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+
+    .sop-view-meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sop-view-meta-label {
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 5px;
+    }
+
+    .sop-view-meta-value {
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    .sop-ct {
+      color: #f44336;
+    }
+
+    .sop-view-main {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .sop-view-video {
+      flex: 1;
+      min-width: 400px;
+      position: relative;
+    }
+
+    .video-controls-overlay {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      background-color: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .video-time {
+      margin-bottom: 4px;
+    }
+
+    .sop-view-steps {
+      flex: 1;
+      min-width: 400px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .sop-view-steps-header {
+      display: grid;
+      grid-template-columns: 50px 1fr 80px 1fr;
+      background-color: #f8f9fa;
+      padding: 10px;
+      font-weight: bold;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sop-view-steps-col {
+      padding: 10px;
+    }
+
+    .sop-view-step-item {
+      display: grid;
+      grid-template-columns: 50px 1fr 80px 1fr;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sop-view-step-item:hover {
+      background-color: #f8f9fa;
+    }
+
+    .action-title {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .action-description {
+      font-size: 13px;
+      margin-bottom: 5px;
+      color: var(--text-light);
+    }
+
+    .action-tool {
+      font-size: 12px;
+      color: var(--primary-color);
+    }
+
+    .key-point-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 13px;
+      margin-bottom: 6px;
+      line-height: 1.4;
+    }
+
+    .key-point-item.important {
+      color: #E53935;
+    }
+
+    .key-point-item.normal {
+      color: #1976D2;
+    }
+
+    .key-point-item i {
+      font-size: 12px;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .key-point-item input[type="checkbox"] {
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .sop-edit-view {
+      display: none;
+    }
+
+    .sop-edit-view.active {
+      display: block;
+    }
+
+    .edit-view-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 20px;
+      gap: 15px;
+    }
+
+    .edit-view-title {
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .edit-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .edit-save-btn {
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .edit-save-btn:hover {
+      background-color: #45a049;
+    }
+
+    .edit-cancel-btn {
+      background-color: #f5f5f5;
+      color: #333;
+      border: 1px solid #ddd;
+      padding: 8px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .edit-cancel-btn:hover {
+      background-color: #e0e0e0;
+    }
+
+    .action-tool-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background-color: #E3F2FD;
+      color: #1565C0;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      margin-top: 4px;
+    }
+
+    .footer {
+      width: 100%;
+      padding: 20px 0;
+      text-align: center;
+      font-size: 12px;
+      color: #86909C;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .system-config-section {
+      display: none;
+    }
+
+    .system-config-section.active {
+      display: block;
+    }
+
+    .role-card {
+      background-color: var(--card-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+
+    .role-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      height: 56px;
+      background-color: #F0F7FF;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    .role-card-header:hover {
+      background-color: #E6F4FF;
+    }
+
+    .role-card-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .role-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background-color: #165DFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 16px;
+    }
+
+    .role-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .role-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1D2129;
+    }
+
+    .role-description {
+      font-size: 12px;
+      color: #86909C;
+      background-color: #E8F3FF;
+      color: #165DFF;
+      padding: 4px 10px;
+      border-radius: 4px;
+      align-self: flex-start;
+    }
+
+    .role-card-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .account-count {
+      font-size: 14px;
+      color: #4E5969;
+    }
+
+    .expand-icon {
+      font-size: 16px;
+      color: #86909C;
+      transition: transform 0.3s ease;
+    }
+
+    .expand-icon.expanded {
+      transform: rotate(180deg);
+    }
+
+    .role-card-content {
+      padding: 0 20px 20px;
+      margin-top: 16px;
+      display: none;
+      animation: slideDown 0.3s ease;
+    }
+
+    .role-card-content.expanded {
+      display: block;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .search-box {
+      position: relative;
+      width: 320px;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 40px;
+      border: 1px solid #DCDFE6;
+      border-radius: 4px;
+      padding: 0 40px 0 12px;
+      font-size: 14px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #86909C;
+      font-size: 14px;
+    }
+
+    .clear-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #86909C;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .add-account-btn {
+      background-color: #165DFF;
+      color: white;
+      border: none;
+      padding: 0 20px;
+      height: 40px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.3s ease;
+    }
+
+    .add-account-btn:hover {
+      background-color: #0E47C4;
+    }
+
+    .account-table {
+      width: 100%;
+      border-collapse: collapse;
+      background-color: var(--card-background);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .account-table th {
+      background-color: #F5F7FA;
+      padding: 12px 16px;
+      text-align: left;
+      font-size: 14px;
+      font-weight: 500;
+      color: #1D2129;
+      border-bottom: 1px solid #E5E6EB;
+    }
+
+    .account-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid #E5E6EB;
+      font-size: 14px;
+      color: #4E5969;
+    }
+
+    .account-table tr:hover {
+      background-color: #F0F7FF;
+    }
+
+    .role-tag {
+      background-color: #E8F3FF;
+      color: #165DFF;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .password-toggle {
+      cursor: pointer;
+      color: #86909C;
+      margin-left: 8px;
+    }
+
+    .edit-btn {
+      color: #165DFF;
+      cursor: pointer;
+      margin-right: 8px;
+    }
+
+    .delete-btn {
+      color: #F53F3F;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 0;
+    }
+
+    .empty-state i {
+      font-size: 48px;
+      color: #C9CDD4;
+      margin-bottom: 16px;
+    }
+
+    .empty-state div {
+      font-size: 14px;
+      color: #86909C;
+    }
+
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: rgba(0, 0, 0, 0.5);
+    }
+
+    .modal-content {
+      position: relative;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      width: 400px;
+      z-index: 2001;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #E5E6EB;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 600;
+      color: #1D2129;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 16px;
+      color: #86909C;
+      cursor: pointer;
+      padding: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      padding: 20px;
+      border-top: 1px solid #E5E6EB;
+    }
+
+    .btn {
+      padding: 8px 20px;
+      height: 40px;
+      border-radius: 4px;
+      font-size: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .btn-cancel {
+      border: 1px solid #DCDFE6;
+      color: #4E5969;
+      background-color: white;
+    }
+
+    .btn-cancel:hover {
+      background-color: #F5F7FA;
+    }
+
+    .btn-confirm {
+      background-color: #165DFF;
+      color: white;
+      border: none;
+    }
+
+    .btn-confirm:hover {
+      background-color: #0E47C4;
+    }
+
+    .btn-danger {
+      background-color: #F53F3F;
+      color: white;
+      border: none;
+    }
+
+    .btn-danger:hover {
+      background-color: #D92D20;
+    }
+
+    .password-input-container {
+      position: relative;
+    }
+
+    .password-input-container .password-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #86909C;
+    }
+
+    .draft-section {
+      margin-top: 40px;
+    }
+
+    .draft-filters {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .draft-filter-select {
+      padding: 8px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    .draft-search-btn {
+      background-color: #4CAF50;
+      color: white;
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .draft-search-btn:hover {
+      background-color: #45a049;
+    }
+
+    .draft-action-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      transition: background-color 0.2s;
+      color: white;
+    }
+
+    .draft-action-btn.save {
+      background-color: #4CAF50;
+    }
+
+    .draft-action-btn.save:hover {
+      background-color: #45a049;
+    }
+
+    .draft-action-btn.edit {
+      background-color: #28a745;
+    }
+
+    .draft-action-btn.edit:hover {
+      background-color: #218838;
+    }
+
+    .draft-action-btn.delete {
+      background-color: #dc3545;
+    }
+
+    .draft-action-btn.delete:hover {
+      background-color: #c82333;
+    }
+
+    .draft-list {
+      background-color: var(--card-background);
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .draft-list-header {
+      display: grid;
+      grid-template-columns: 80px 100px 100px 120px 120px 100px 180px;
+      background-color: #f8f9fa;
+      padding: 12px 16px;
+      font-weight: bold;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .draft-list-item {
+      display: grid;
+      grid-template-columns: 80px 100px 100px 120px 120px 100px 180px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .draft-list-item:hover {
+      background-color: #f8f9fa;
+    }
+
+    .draft-list-cell {
+      display: flex;
+      align-items: center;
+    }
+
+    .play-label {
+      position: absolute;
+      top: 0;
+      right: 0;
+      background-color: rgba(0, 123, 255, 0.8);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      display: none;
+      cursor: pointer;
+    }
+
+    @media (max-width: 1200px) {
+      body {
+        min-width: 960px;
+      }
+      
+      .main-content {
+        max-width: 960px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container" id="loginPage">
+    <div class="login-card">
+      <h1 class="login-title">
+        <i class="fas fa-play-circle"></i>
+        智能 SOP 系统
+      </h1>
+      <form class="login-form" id="loginForm">
+        <div class="form-group">
+          <label class="form-label">账号</label>
+          <input type="text" class="form-input" id="username" placeholder="请输入账号">
+        </div>
+        <div class="form-group">
+          <label class="form-label">密码</label>
+          <input type="password" class="form-input" id="password" placeholder="请输入密码">
+        </div>
+        <button type="button" class="login-btn" id="loginBtn">登录</button>
+        <div class="login-error" id="loginError"></div>
+      </form>
+    </div>
+  </div>
+
+  <div id="app" style="display: none;">
+    <header class="header">
+      <div class="logo">
+        <i class="fas fa-play-circle"></i>
+        <span id="headerTitle">智能 SOP 系统</span>
+      </div>
+      <nav class="nav-menu">
+        <a href="#" class="nav-item active" data-section="electronic-sop">
+          <i class="fas fa-file-text"></i>
+          <span id="navElectronicSop">电子作业指导书</span>
+        </a>
+        <a href="#" class="nav-item" data-section="ie-analysis">
+          <i class="fas fa-chart-line"></i>
+          <span id="navIEAnalysis">IE 智能分析</span>
+        </a>
+        <a href="#" class="nav-item" data-section="system-config">
+          <i class="fas fa-cog"></i>
+          <span id="navSystemConfig">系统配置</span>
+        </a>
+        <div class="language-menu">
+          <button class="language-switch" id="languageSwitch">
+            <i class="fas fa-globe"></i>
+            <span id="currentLanguage">繁體</span>
+          </button>
+          <div class="language-dropdown" id="languageDropdown">
+            <div class="language-option" data-lang="zh-CN">简体中文</div>
+            <div class="language-option active" data-lang="zh-TW">繁体中文</div>
+            <div class="language-option" data-lang="en">English</div>
+            <div class="language-option" data-lang="vi">Tiếng Việt</div>
+          </div>
+        </div>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <div class="ie-analysis-section" id="ieAnalysisSection">
+        <h2 class="section-title" style="margin-bottom: 20px;">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <span>上传与分析</span>
+        </h2>
+        <div class="upload-analysis-section" id="uploadAnalysisSection">
+          <div class="video-player-container">
+            <label class="video-upload-container" for="video-upload">
+              <input type="file" id="video-upload" class="file-input" accept="video/*">
+              <div class="upload-placeholder" id="uploadPlaceholder">
+                <div class="upload-icon">
+                  <i class="fas fa-plus"></i>
+                </div>
+                <div class="upload-text" id="uploadText">点击上传视频文件<br>或拖拽视频文件到此处</div>
+              </div>
+              <div class="video-player" id="videoPlayer">
+                <video controls>
+                  <source src="" type="video/mp4">
+                  您的浏览器不支持视频播放。
+                </video>
+                <div class="video-controls">
+                  <button class="control-btn">
+                    <i class="fas fa-play"></i>
+                  </button>
+                  <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                  </div>
+                  <div class="time-display">0:06 / 0:20</div>
+                  <button class="control-btn">
+                    <i class="fas fa-volume-up"></i>
+                  </button>
+                  <button class="control-btn">
+                    <i class="fas fa-expand"></i>
+                  </button>
+                </div>
+              </div>
+            </label>
+          </div>
+
+          <div class="analysis-config">
+            <div class="card">
+              <div class="config-item">
+                <div class="config-label" id="modelLabel">Model:</div>
+                <select class="config-select" id="modelSelect">
+                  <option value="">请选择</option>
+                  <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                  <option value="gpt-4o-vision-preview">gpt-4o-vision-preview</option>
+                  <option value="claude-3-opus-vision">claude-3-opus-vision</option>
+                </select>
+              </div>
+              <button class="start-analysis-btn" id="startAnalysisBtn">
+                <i class="fas fa-play"></i>
+                <span id="startAnalysisText">开始分析</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="draft-section" id="draftSection">
+          <h2 class="section-title">
+            <i class="fas fa-file-alt"></i>
+            草稿
+          </h2>
+          <div class="card">
+            <div class="draft-filters">
+              <div class="filter-group">
+                <span class="filter-label">厂区</span>
+                <select class="draft-filter-select" id="draftPlantFilter">
+                  <option value="ALL">ALL</option>
+                  <option value="KSP2">KSP2</option>
+                  <option value="KSP3">KSP3</option>
+                  <option value="KSP4">KSP4</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">制程</span>
+                <select class="draft-filter-select" id="draftProcessFilter">
+                  <option value="ALL">ALL</option>
+                  <option value="ASSY">ASSY</option>
+                  <option value="PACK">PACK</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">客户</span>
+                <select class="draft-filter-select" id="draftCustomerFilter">
+                  <option value="ALL">ALL</option>
+                  <option value="C38NB">C38NB</option>
+                  <option value="C38AIO">C38AIO</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">机种</span>
+                <select class="draft-filter-select" id="draftModelFilter">
+                  <option value="ALL">ALL</option>
+                  <option value="S5P_GEN11">S5P_GEN11</option>
+                  <option value="Slim7-Gen11">Slim7-Gen11</option>
+                  <option value="A390">A390</option>
+                </select>
+              </div>
+              <button class="draft-search-btn" id="draftSearchBtn">搜索</button>
+            </div>
+            <div class="draft-list" id="draftList">
+              <div class="draft-list-header">
+                <div class="draft-list-cell">文号</div>
+                <div class="draft-list-cell">厂区</div>
+                <div class="draft-list-cell">客户</div>
+                <div class="draft-list-cell">机种</div>
+                <div class="draft-list-cell">Owner</div>
+                <div class="draft-list-cell">创建时间</div>
+                <div class="draft-list-cell">操作</div>
+              </div>
+              <div class="draft-list-item">
+                <div class="draft-list-cell">DRAFT-001</div>
+                <div class="draft-list-cell">KSP4</div>
+                <div class="draft-list-cell">C38AIO</div>
+                <div class="draft-list-cell">A390</div>
+                <div class="draft-list-cell">Howarde_Qiu</div>
+                <div class="draft-list-cell">2026/03/10</div>
+                <div class="draft-list-cell sop-action-cell">
+                  <button class="draft-action-btn save" data-id="1">保存</button>
+                  <button class="draft-action-btn edit" data-id="1">编辑</button>
+                  <button class="draft-action-btn delete" data-id="1">删除</button>
+                </div>
+              </div>
+              <div class="draft-list-item">
+                <div class="draft-list-cell">DRAFT-002</div>
+                <div class="draft-list-cell">KSP2</div>
+                <div class="draft-list-cell">C38NB</div>
+                <div class="draft-list-cell">S5P_GEN11</div>
+                <div class="draft-list-cell">Howarde_Qiu</div>
+                <div class="draft-list-cell">2026/03/09</div>
+                <div class="draft-list-cell sop-action-cell">
+                  <button class="draft-action-btn save" data-id="2">保存</button>
+                  <button class="draft-action-btn edit" data-id="2">编辑</button>
+                  <button class="draft-action-btn delete" data-id="2">删除</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="station-editor" id="stationEditor">
+          <h2 class="section-title" id="editorSectionTitle">工站编辑器</h2>
+          <div class="station-info">
+            <div class="info-item">
+              <div class="info-label">厂区</div>
+              <select class="info-select" id="stationPlant">
+                <option value="KSP2">KSP2</option>
+                <option value="KSP3">KSP3</option>
+                <option value="KSP4" selected>KSP4</option>
+              </select>
+            </div>
+            <div class="info-item">
+              <div class="info-label">制程</div>
+              <select class="info-select" id="stationProcess">
+                <option value="ASSY" selected>ASSY</option>
+                <option value="PACK">PACK</option>
+              </select>
+            </div>
+            <div class="info-item">
+              <div class="info-label">客户</div>
+              <select class="info-select" id="stationCustomer">
+                <option value="C38NB">C38NB</option>
+                <option value="C38AIO" selected>C38AIO</option>
+              </select>
+            </div>
+            <div class="info-item">
+              <div class="info-label">机种</div>
+              <input type="text" class="info-input" id="stationModel" value="A390">
+            </div>
+            <div class="info-item">
+              <div class="info-label">文号</div>
+              <input type="text" class="info-input" id="stationDocNumber" value="SOP-GEN-001">
+            </div>
+            <div class="info-item">
+              <div class="info-label">Owner</div>
+              <input type="text" class="info-input" id="stationOwner" value="Howarde_Qiu">
+            </div>
+          </div>
+          
+          <div class="steps-list">
+            <div class="steps-header">
+              <div class="steps-title" id="stepsTitle">识别步骤 (4)</div>
+              <div>▼</div>
+            </div>
+            
+            <div class="steps-container">
+              <div class="step-item">
+                <div class="step-header">
+                  <div class="step-number">步骤 1</div>
+                  <div class="step-time">
+                    <span>平衡时间</span>
+                    <input type="number" class="time-input" value="30" min="0">
+                    <span>s</span>
+                  </div>
+                </div>
+                
+                <div class="step-content-grid">
+                  <div class="step-content">
+                    <div class="content-label">作业程序</div>
+                    <textarea class="content-textarea">1. 准备工作：确保工作区域清洁，准备好所需工具和材料。
+2. 检查设备：确认CF标签贴附机已正确连接电源并处于待机状态。
+3. 加载标签：打开标签仓，将CF标签卷正确安装到标签轴上，确保标签纸张力适中。</textarea>
+                  </div>
+                  
+                  <div class="step-content">
+                    <div class="content-label">注意事项</div>
+                    <textarea class="content-textarea">1. 标签卷安装时需注意方向，确保标签面向外。
+2. 定期检查标签仓内是否有灰尘或杂物，保持清洁。
+3. 操作过程中需佩戴防静电手环，避免静电对设备造成影响。</textarea>
+                  </div>
+                  
+                  <div class="step-content">
+                    <div class="content-label">相关工具</div>
+                    <textarea class="content-textarea">1. 防静电手环
+2. 标签卷
+3. 清洁布
+4. 镊子</textarea>
+                  </div>
+                  
+                  <div class="step-video">
+                    <div class="content-label">视频切片</div>
+                    <div class="video-slice">
+                      <video controls>
+                        <source src="" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                      </video>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="step-item">
+                <div class="step-header">
+                  <div class="step-number">步骤 2</div>
+                  <div class="step-time">
+                    <span>平衡时间</span>
+                    <input type="number" class="time-input" value="35" min="0">
+                    <span>s</span>
+                  </div>
+                </div>
+                
+                <div class="step-content-grid">
+                  <div class="step-content">
+                    <div class="content-label">作业程序</div>
+                    <textarea class="content-textarea">1. 启动设备：按下电源按钮，等待设备自检完成。
+2. 校准设备：根据操作手册进行设备校准，确保标签贴附位置准确。
+3. 测试运行：进行少量标签贴附测试，检查标签位置和质量。</textarea>
+                  </div>
+                  
+                  <div class="step-content">
+                    <div class="content-label">注意事项</div>
+                    <textarea class="content-textarea">1. 校准过程中需严格按照操作手册步骤进行。
+2. 测试运行时需使用与实际生产相同的材料。
+3. 如发现标签位置偏移，需重新校准设备。</textarea>
+                  </div>
+                  
+                  <div class="step-content">
+                    <div class="content-label">相关工具</div>
+                    <textarea class="content-textarea">1. 校准工具
+2. 测试材料
+3. 操作手册</textarea>
+                  </div>
+                  
+                  <div class="step-video">
+                    <div class="content-label">视频切片</div>
+                    <div class="video-slice">
+                      <video controls>
+                        <source src="" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                      </video>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="step-item">
+                <div class="step-header">
+                  <div class="step-number">步骤 3</div>
+                  <div class="step-time">
+                    <span>平衡时间</span>
+                    <input type="number" class="time-input" value="40" min="0">
+                    <span>s</span>
+                  </div>
+                </div>
+                
+                <div class="step-content-grid">
+                  <div class="step-content">
+                    <div class="content-label">作业程序</div>
+                    <textarea class="content-textarea">1. 开始生产：将待贴标签的产品放置到输送带上，确保产品位置正确。
+2. 启动贴标：按下启动按钮，设备开始自动贴标流程。
+3. 监控过程：密切观察贴标过程，确保标签贴附质量和位置准确。</textarea>
+                  </div>
+                  
+                  <div class="step-content">
+                    <div class="content-label">注意事项</div>
+                    <textarea class="content-textarea">1. 产品放置时需保持一定间距，避免相互碰撞。
+2. 如发现贴标错误，需立即停止设备并进行调整。
+3. 定期检查标签库存，确保生产过程不中断。</textarea>
+                  </div>
+                  
+                  <div class="step-content">
+                    <div class="content-label">相关工具</div>
+                    <textarea class="content-textarea">1. 产品
+2. 输送带
+3. 监控设备</textarea>
+                  </div>
+                  
+                  <div class="step-video">
+                    <div class="content-label">视频切片</div>
+                    <div class="video-slice">
+                      <video controls>
+                        <source src="" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                      </video>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="step-item">
+                <div class="step-header">
+                  <div class="step-number">步骤 4</div>
+                  <div class="step-time">
+                    <span>平衡时间</span>
+                    <input type="number" class="time-input" value="25" min="0">
+                    <span>s</span>
+                  </div>
+                </div>
+                
+                <div class="step-content-grid">
+                  <div class="step-content">
+                    <div class="content-label">作业程序</div>
+                    <textarea class="content-textarea">1. 完成生产：生产任务完成后，按下停止按钮。
+2. 设备清洁：关闭电源，清洁设备表面和内部，移除剩余标签。
+3. 记录数据：记录生产数量、贴标质量等相关数据。
+4. 设备维护：按照维护计划对设备进行定期保养。</textarea>
+                  </div>
+                  
+                  <div class="step-content">
+                    <div class="content-label">注意事项</div>
+                    <textarea class="content-textarea">1. 清洁设备时需使用专用清洁剂，避免使用腐蚀性物质。
+2. 记录数据需准确完整，便于后续分析和改进。
+3. 维护过程需严格按照维护手册进行，确保设备正常运行。</textarea>
+                  </div>
+                  
+                  <div class="step-content">
+                    <div class="content-label">相关工具</div>
+                    <textarea class="content-textarea">1. 专用清洁剂
+2. 清洁布
+3. 记录表格
+4. 维护工具</textarea>
+                  </div>
+                  
+                  <div class="step-video">
+                    <div class="content-label">视频切片</div>
+                    <div class="video-slice">
+                      <video controls>
+                        <source src="" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                      </video>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <button class="save-btn" id="saveBtn">保存更改</button>
+        </div>
+      </div>
+
+      <div class="electronic-sop-section active" id="electronicSopSection">
+        <div class="sop-list-view" id="sopListView">
+          <div class="sop-filter-section">
+            <h2 class="section-title">
+              <i class="fas fa-file-text"></i>
+              <span id="electronicSopTitle">电子作业指导书</span>
+            </h2>
+            <div class="sop-filters">
+              <div class="filter-group">
+                <span class="filter-label">厂区</span>
+                <select class="sop-filter-select" id="plantFilter">
+                  <option value="ALL">ALL</option>
+                  <option value="KSP2">KSP2</option>
+                  <option value="KSP3">KSP3</option>
+                  <option value="KSP4">KSP4</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">制程</span>
+                <select class="sop-filter-select" id="processFilter">
+                  <option value="ALL">ALL</option>
+                  <option value="ASSY">ASSY</option>
+                  <option value="PACK">PACK</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">客户</span>
+                <select class="sop-filter-select" id="customerFilter">
+                  <option value="ALL">ALL</option>
+                  <option value="C38NB">C38NB</option>
+                  <option value="C38AIO">C38AIO</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">机种</span>
+                <select class="sop-filter-select" id="modelFilter">
+                  <option value="ALL">ALL</option>
+                  <option value="S5P_GEN11">S5P_GEN11</option>
+                  <option value="Slim7-Gen11">Slim7-Gen11</option>
+                  <option value="A390">A390</option>
+                </select>
+              </div>
+              <div class="filter-group">
+                <span class="filter-label">线别</span>
+                <select class="sop-filter-select" id="lineFilter">
+                  <option value="ALL">ALL</option>
+                  <option value="C38NBASSYA">C38NBASSYA</option>
+                  <option value="C38NBASSYB">C38NBASSYB</option>
+                  <option value="C38AIOASSYA">C38AIOASSYA</option>
+                  <option value="C38AIOASSYB">C38AIOASSYB</option>
+                </select>
+              </div>
+              <button class="sop-search-btn" id="sopSearchBtn">搜索</button>
+            </div>
+          </div>
+          <div class="sop-list">
+            <div class="sop-list-header">
+              <div class="sop-list-cell">文号</div>
+              <div class="sop-list-cell">厂区</div>
+              <div class="sop-list-cell">客户</div>
+              <div class="sop-list-cell">机种</div>
+              <div class="sop-list-cell">机种状态</div>
+              <div class="sop-list-cell">线别</div>
+              <div class="sop-list-cell">Owner</div>
+              <div class="sop-list-cell">SOP状态</div>
+              <div class="sop-list-cell">操作</div>
+            </div>
+            <div class="sop-list-item">
+              <div class="sop-list-cell">SOP-001</div>
+              <div class="sop-list-cell">KSP4</div>
+              <div class="sop-list-cell">C38NB</div>
+              <div class="sop-list-cell">S5P_GEN11</div>
+              <div class="sop-list-cell"><span class="status-tag mp">MP</span></div>
+              <div class="sop-list-cell">C38NBASSYA</div>
+              <div class="sop-list-cell">Howarde_Qiu</div>
+              <div class="sop-list-cell"><span class="status-tag approved">审核结束</span></div>
+              <div class="sop-list-cell sop-action-cell">
+                <button class="sop-action-btn view" data-id="1">查看</button>
+                <button class="sop-action-btn edit" data-id="1">编辑</button>
+                <button class="sop-action-btn delete" data-id="1">删除</button>
+                <button class="sop-action-btn upload" data-id="1">上传</button>
+                <button class="sop-action-btn export" data-id="1">导出</button>
+              </div>
+            </div>
+            <div class="sop-list-item">
+              <div class="sop-list-cell">SOP-002</div>
+              <div class="sop-list-cell">KSP4</div>
+              <div class="sop-list-cell">C38NB</div>
+              <div class="sop-list-cell">Slim7-Gen11</div>
+              <div class="sop-list-cell"><span class="status-tag eop">EOP</span></div>
+              <div class="sop-list-cell">C38NBASSYB</div>
+              <div class="sop-list-cell">Howarde_Qiu</div>
+              <div class="sop-list-cell"><span class="status-tag approved">审核结束</span></div>
+              <div class="sop-list-cell sop-action-cell">
+                <button class="sop-action-btn view" data-id="2">查看</button>
+                <button class="sop-action-btn edit" data-id="2">编辑</button>
+                <button class="sop-action-btn delete" data-id="2">删除</button>
+                <button class="sop-action-btn upload" data-id="2">上传</button>
+                <button class="sop-action-btn export" data-id="2">导出</button>
+              </div>
+            </div>
+            <div class="sop-list-item">
+              <div class="sop-list-cell">SOP-003</div>
+              <div class="sop-list-cell">KSP4</div>
+              <div class="sop-list-cell">C38AIO</div>
+              <div class="sop-list-cell">A391</div>
+              <div class="sop-list-cell"><span class="status-tag np">NPI</span></div>
+              <div class="sop-list-cell"></div>
+              <div class="sop-list-cell">Howarde_Qiu</div>
+              <div class="sop-list-cell"><span class="status-tag editing">编辑中</span></div>
+              <div class="sop-list-cell sop-action-cell">
+                <button class="sop-action-btn view" data-id="3">查看</button>
+                <button class="sop-action-btn edit" data-id="3">编辑</button>
+                <button class="sop-action-btn delete" data-id="3">删除</button>
+                <button class="sop-action-btn upload" data-id="3">上传</button>
+                <button class="sop-action-btn export" data-id="3">导出</button>
+              </div>
+            </div>
+            <div class="sop-list-item">
+              <div class="sop-list-cell">SOP-004</div>
+              <div class="sop-list-cell">KSP4</div>
+              <div class="sop-list-cell">C38AIO</div>
+              <div class="sop-list-cell">A390</div>
+              <div class="sop-list-cell"><span class="status-tag mp">MP</span></div>
+              <div class="sop-list-cell">C38AIOASSYB</div>
+              <div class="sop-list-cell">Howarde_Qiu</div>
+              <div class="sop-list-cell"><span class="status-tag approved">审核结束</span></div>
+              <div class="sop-list-cell sop-action-cell">
+                <button class="sop-action-btn view" data-id="4">查看</button>
+                <button class="sop-action-btn edit" data-id="4">编辑</button>
+                <button class="sop-action-btn delete" data-id="4">删除</button>
+                <button class="sop-action-btn upload" data-id="4">上传</button>
+                <button class="sop-action-btn export" data-id="4">导出</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="sop-view" id="sopView" style="display: none;">
+          <div class="sop-view-header">
+            <button class="back-btn" id="backToSopList"><i class="fas fa-arrow-left"></i> 返回列表</button>
+            <h2 class="section-title">标准作业指导书 (SOP)</h2>
+          </div>
+          <div class="sop-view-content">
+            <div class="sop-view-header-info">
+              <div class="sop-view-title">标准作业指导书 (SOP)</div>
+              <div class="sop-view-station-id">ST-01</div>
+            </div>
+            
+            <div style="margin-bottom: 20px; padding: 15px; background-color: #f8f9fa; border-radius: 4px; display: flex; align-items: center; gap: 15px;">
+              <div style="font-weight: bold; font-size: 16px;">Station Viewer</div>
+              <select style="padding: 8px 12px; border: 1px solid #E0E0E0; border-radius: 4px; font-size: 14px;">
+                <option value="ST-01">ST-01 - CFI Labeling Station</option>
+                <option value="ST-02">ST-02 - Automated Adhesive Application</option>
+                <option value="ST-03">ST-03 - Quality Inspection</option>
+                <option value="ST-04">ST-04 - Final Packaging</option>
+              </select>
+            </div>
+            
+            <div class="sop-view-meta">
+              <div class="sop-view-meta-row">
+                <div class="sop-view-meta-item">
+                  <span class="sop-view-meta-label">机种 / MODEL</span>
+                  <span class="sop-view-meta-value">Dell Laptop Box Packaging</span>
+                </div>
+                <div class="sop-view-meta-item">
+                  <span class="sop-view-meta-label">工位 / STATION</span>
+                  <span class="sop-view-meta-value">CFI Labeling Station</span>
+                </div>
+                <div class="sop-view-meta-item">
+                  <span class="sop-view-meta-label">文件编号 / DOC NO</span>
+                  <span class="sop-view-meta-value">SOP-GEN-001</span>
+                </div>
+                <div class="sop-view-meta-item">
+                  <span class="sop-view-meta-label">版本 / VER</span>
+                  <span class="sop-view-meta-value">v1.0</span>
+                </div>
+                <div class="sop-view-meta-item">
+                  <span class="sop-view-meta-label">产出 / OUTPUT</span>
+                  <span class="sop-view-meta-value">1,200 units/day</span>
+                </div>
+                <div class="sop-view-meta-item">
+                  <span class="sop-view-meta-label">STANDARD CT</span>
+                  <span class="sop-view-meta-value sop-ct">20.0s</span>
+                </div>
+              </div>
+            </div>
+            <div class="sop-view-main">
+              <div class="sop-view-video">
+                <video controls width="100%" height="300px">
+                  <source src="" type="video/mp4">
+                  您的浏览器不支持视频播放。
+                </video>
+                <div class="video-controls-overlay">
+                  <div class="video-time">0:00 / 0:20</div>
+                  <div>正在演示: 扫描标签和包装箱</div>
+                </div>
+              </div>
+              <div class="sop-view-steps">
+                <div class="sop-view-steps-header">
+                  <div class="sop-view-steps-col">序号</div>
+                  <div class="sop-view-steps-col">关键动作</div>
+                  <div class="sop-view-steps-col">CT (秒)</div>
+                  <div class="sop-view-steps-col">质量重点</div>
+                </div>
+                <div class="sop-view-step-item">
+                  <div class="sop-view-steps-col">1</div>
+                  <div class="sop-view-steps-col" style="position: relative;">
+                    <div class="action-title">扫描标签和包装箱</div>
+                    <div class="action-description">使用手持扫描器扫描配置标签和笔记本电脑包装箱上的标识</div>
+                    <div class="action-tool-tag"><i class="fas fa-wrench"></i> 手持扫描器</div>
+                    <div class="play-label">
+                      <i class="fas fa-play"></i> 播放
+                    </div>
+                  </div>
+                  <div class="sop-view-steps-col">4.0</div>
+                  <div class="sop-view-steps-col">
+                    <div class="key-point-item important">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>确保扫描器发出蜂鸣声确认读取成功</span>
+                    </div>
+                    <div class="key-point-item important">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>核对标签信息与产品信息一致</span>
+                    </div>
+                    <div class="key-point-item normal">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>扫描角度保持15-30度</span>
+                    </div>
+                    <div class="key-point-item normal">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>保持扫描器镜头清洁</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="sop-view-step-item">
+                  <div class="sop-view-steps-col">2</div>
+                  <div class="sop-view-steps-col" style="position: relative;">
+                    <div class="action-title">撕除标签底纸</div>
+                    <div class="action-description">小心地将CFI标签从底纸上撕下，确保标签表面保持清洁</div>
+                    <div class="action-tool-tag"><i class="fas fa-wrench"></i> 防静电手套</div>
+                    <div class="play-label">
+                      <i class="fas fa-play"></i> 播放
+                    </div>
+                  </div>
+                  <div class="sop-view-steps-col">6.0</div>
+                  <div class="sop-view-steps-col">
+                    <div class="key-point-item important">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>不要过多触摸标签粘性面</span>
+                    </div>
+                    <div class="key-point-item important">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>检查标签是否有破损或污渍</span>
+                    </div>
+                    <div class="key-point-item normal">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>撕除动作要轻柔平稳</span>
+                    </div>
+                    <div class="key-point-item normal">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>佩戴防静电手套操作</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="sop-view-step-item">
+                  <div class="sop-view-steps-col">3</div>
+                  <div class="sop-view-steps-col" style="position: relative;">
+                    <div class="action-title">对准并粘贴标签</div>
+                    <div class="action-description">将标签对准包装箱上的指定位置，用力按压以确保贴合平整无气泡</div>
+                    <div class="action-tool-tag"><i class="fas fa-wrench"></i> 防静电手套</div>
+                    <div class="play-label">
+                      <i class="fas fa-play"></i> 播放
+                    </div>
+                  </div>
+                  <div class="sop-view-steps-col">8.0</div>
+                  <div class="sop-view-steps-col">
+                    <div class="key-point-item important">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>标签必须贴正且在规定边界内</span>
+                    </div>
+                    <div class="key-point-item important">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>确保无气泡、无皱褶</span>
+                    </div>
+                    <div class="key-point-item normal">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>按压时从中心向四周推开</span>
+                    </div>
+                    <div class="key-point-item normal">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>粘贴后检查边缘是否完全贴合</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="sop-view-step-item">
+                  <div class="sop-view-steps-col">4</div>
+                  <div class="sop-view-steps-col" style="position: relative;">
+                    <div class="action-title">扫完成码</div>
+                    <div class="action-description">扫描完工后的条码，在MES系统中记录已完成的任务</div>
+                    <div class="action-tool-tag"><i class="fas fa-wrench"></i> 手持扫描器</div>
+                    <div class="play-label">
+                      <i class="fas fa-play"></i> 播放
+                    </div>
+                  </div>
+                  <div class="sop-view-steps-col">2.0</div>
+                  <div class="sop-view-steps-col">
+                    <div class="key-point-item important">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>确认系统屏幕更新为"完成"</span>
+                    </div>
+                    <div class="key-point-item important">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>核对完成数量是否正确</span>
+                    </div>
+                    <div class="key-point-item normal">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>等待系统响应后再进行下一步</span>
+                    </div>
+                    <div class="key-point-item normal">
+                      <i class="fas fa-exclamation-circle"></i>
+                      <span>如有异常及时上报</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <button class="edit-sop-btn" id="editSopBtn" style="background-color: var(--primary-color); color: white; border: none; padding: 8px 16px; border-radius: 4px; font-size: 14px; cursor: pointer; margin-top: 20px;">
+              <i class="fas fa-edit"></i>
+              <span>编辑 SOP</span>
+            </button>
+          </div>
+        </div>
+        
+        <div class="sop-edit-view" id="sopEditView">
+          <div class="edit-view-header">
+            <button class="back-btn" id="backToSopView"><i class="fas fa-arrow-left"></i> 返回查看</button>
+            <div class="edit-view-title">编辑作业指导书</div>
+            <div class="edit-actions">
+              <button class="edit-cancel-btn" id="cancelEditBtn">取消</button>
+              <button class="edit-save-btn" id="saveEditBtn">保存</button>
+            </div>
+          </div>
+          
+          <div class="card" style="margin-bottom: 20px;">
+            <h3 style="font-size: 16px; font-weight: bold; margin-bottom: 15px; color: var(--text-color);">基本信息</h3>
+            <div class="station-info">
+              <div class="info-item">
+                <div class="info-label">厂区</div>
+                <select class="info-select" id="editPlant">
+                  <option value="KSP2">KSP2</option>
+                  <option value="KSP3">KSP3</option>
+                  <option value="KSP4" selected>KSP4</option>
+                </select>
+              </div>
+              <div class="info-item">
+                <div class="info-label">制程</div>
+                <select class="info-select" id="editProcess">
+                  <option value="ASSY" selected>ASSY</option>
+                  <option value="PACK">PACK</option>
+                </select>
+              </div>
+              <div class="info-item">
+                <div class="info-label">客户</div>
+                <select class="info-select" id="editCustomer">
+                  <option value="C38NB">C38NB</option>
+                  <option value="C38AIO" selected>C38AIO</option>
+                </select>
+              </div>
+              <div class="info-item">
+                <div class="info-label">机种</div>
+                <input type="text" class="info-input" id="editModel" value="Dell Laptop Box Packaging">
+              </div>
+              <div class="info-item">
+                <div class="info-label">文号</div>
+                <input type="text" class="info-input" id="editDocNumber" value="SOP-GEN-001">
+              </div>
+              <div class="info-item">
+                <div class="info-label">Owner</div>
+                <input type="text" class="info-input" id="editOwner" value="Howarde_Qiu">
+              </div>
+            </div>
+          </div>
+          
+          <div class="card">
+            <h3 style="font-size: 16px; font-weight: bold; margin-bottom: 15px; color: var(--text-color);">步骤编辑</h3>
+            <div class="steps-container">
+              <div class="step-item">
+                <div class="step-header">
+                  <div class="step-number">步骤 1 - 扫描标签和包装箱</div>
+                  <div class="step-time">
+                    <span>平衡时间</span>
+                    <input type="number" class="time-input" value="4" min="0">
+                    <span>s</span>
+                  </div>
+                </div>
+                <div class="step-content-grid">
+                  <div class="step-content">
+                    <div class="content-label">作业程序</div>
+                    <textarea class="content-textarea">1. 使用手持扫描器扫描配置标签
+2. 扫描笔记本电脑包装箱上的标识
+3. 确认扫描成功提示音</textarea>
+                  </div>
+                  <div class="step-content">
+                    <div class="content-label">质量重点（红色为重点项）</div>
+                    <textarea class="content-textarea">【重点】确保扫描器发出蜂鸣声确认读取成功
+【重点】核对标签信息与产品信息一致
+扫描角度保持15-30度
+保持扫描器镜头清洁</textarea>
+                  </div>
+                  <div class="step-content">
+                    <div class="content-label">使用工具</div>
+                    <textarea class="content-textarea">手持扫描器</textarea>
+                  </div>
+                  <div class="step-video">
+                    <div class="content-label">视频切片</div>
+                    <div class="video-slice">
+                      <video controls>
+                        <source src="" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                      </video>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="step-item">
+                <div class="step-header">
+                  <div class="step-number">步骤 2 - 撕除标签底纸</div>
+                  <div class="step-time">
+                    <span>平衡时间</span>
+                    <input type="number" class="time-input" value="6" min="0">
+                    <span>s</span>
+                  </div>
+                </div>
+                <div class="step-content-grid">
+                  <div class="step-content">
+                    <div class="content-label">作业程序</div>
+                    <textarea class="content-textarea">1. 小心地将CFI标签从底纸上撕下
+2. 确保标签表面保持清洁
+3. 检查标签完整性</textarea>
+                  </div>
+                  <div class="step-content">
+                    <div class="content-label">质量重点（红色为重点项）</div>
+                    <textarea class="content-textarea">【重点】不要过多触摸标签粘性面
+【重点】检查标签是否有破损或污渍
+撕除动作要轻柔平稳
+佩戴防静电手套操作</textarea>
+                  </div>
+                  <div class="step-content">
+                    <div class="content-label">使用工具</div>
+                    <textarea class="content-textarea">防静电手套</textarea>
+                  </div>
+                  <div class="step-video">
+                    <div class="content-label">视频切片</div>
+                    <div class="video-slice">
+                      <video controls>
+                        <source src="" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                      </video>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="step-item">
+                <div class="step-header">
+                  <div class="step-number">步骤 3 - 对准并粘贴标签</div>
+                  <div class="step-time">
+                    <span>平衡时间</span>
+                    <input type="number" class="time-input" value="8" min="0">
+                    <span>s</span>
+                  </div>
+                </div>
+                <div class="step-content-grid">
+                  <div class="step-content">
+                    <div class="content-label">作业程序</div>
+                    <textarea class="content-textarea">1. 将标签对准包装箱上的指定位置
+2. 用力按压以确保贴合平整无气泡
+3. 检查粘贴效果</textarea>
+                  </div>
+                  <div class="step-content">
+                    <div class="content-label">质量重点（红色为重点项）</div>
+                    <textarea class="content-textarea">【重点】标签必须贴正且在规定边界内
+【重点】确保无气泡、无皱褶
+按压时从中心向四周推开
+粘贴后检查边缘是否完全贴合</textarea>
+                  </div>
+                  <div class="step-content">
+                    <div class="content-label">使用工具</div>
+                    <textarea class="content-textarea">防静电手套</textarea>
+                  </div>
+                  <div class="step-video">
+                    <div class="content-label">视频切片</div>
+                    <div class="video-slice">
+                      <video controls>
+                        <source src="" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                      </video>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="step-item">
+                <div class="step-header">
+                  <div class="step-number">步骤 4 - 扫完成码</div>
+                  <div class="step-time">
+                    <span>平衡时间</span>
+                    <input type="number" class="time-input" value="2" min="0">
+                    <span>s</span>
+                  </div>
+                </div>
+                <div class="step-content-grid">
+                  <div class="step-content">
+                    <div class="content-label">作业程序</div>
+                    <textarea class="content-textarea">1. 扫描完工后的条码
+2. 在MES系统中记录已完成的任务
+3. 确认系统显示完成状态</textarea>
+                  </div>
+                  <div class="step-content">
+                    <div class="content-label">质量重点（红色为重点项）</div>
+                    <textarea class="content-textarea">【重点】确认系统屏幕更新为"完成"
+【重点】核对完成数量是否正确
+等待系统响应后再进行下一步
+如有异常及时上报</textarea>
+                  </div>
+                  <div class="step-content">
+                    <div class="content-label">使用工具</div>
+                    <textarea class="content-textarea">手持扫描器</textarea>
+                  </div>
+                  <div class="step-video">
+                    <div class="content-label">视频切片</div>
+                    <div class="video-slice">
+                      <video controls>
+                        <source src="" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                      </video>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="system-config-section" id="systemConfigSection">
+        <h2 class="section-title">
+          <i class="fas fa-cog"></i>
+          系统配置
+        </h2>
+        
+        <div id="permissionManagement">
+          <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 20px; color: var(--text-color);">
+            权限管理
+          </h3>
+          
+          <div class="role-card" data-role="ie">
+            <div class="role-card-header">
+              <div class="role-card-left">
+                <div class="role-icon">
+                  <i class="fas fa-industry"></i>
+                </div>
+                <div class="role-info">
+                  <div class="role-name">IE</div>
+                  <div class="role-description">智能分析、SOP 编辑、工时测算</div>
+                </div>
+              </div>
+              <div class="role-card-right">
+                <div class="account-count">已有账号：3 个</div>
+                <div class="expand-icon">
+                  <i class="fas fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+            <div class="role-card-content">
+              <div class="card-actions">
+                <div class="search-box">
+                  <input type="text" class="search-input" placeholder="搜索账号名称">
+                  <i class="fas fa-search search-icon"></i>
+                  <i class="fas fa-times-circle clear-icon" style="display: none;"></i>
+                </div>
+                <button class="add-account-btn">
+                  <i class="fas fa-user-plus"></i>
+                  新增账号
+                </button>
+              </div>
+              <div>
+                <table class="account-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 8%; text-align: center;">序号</th>
+                      <th style="width: 25%;">账号名称</th>
+                      <th style="width: 25%;">密码</th>
+                      <th style="width: 22%;">角色权限</th>
+                      <th style="width: 12%; text-align: center;">创建时间</th>
+                      <th style="width: 8%; text-align: center;">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="text-align: center;">#1</td>
+                      <td>Howarde_Qiu</td>
+                      <td>
+                        <span class="password-mask">・・・・・・・・</span>
+                        <span class="password-text" style="display: none;">123123</span>
+                        <i class="fas fa-eye password-toggle"></i>
+                      </td>
+                      <td>
+                        <span class="role-tag">IE</span>
+                      </td>
+                      <td style="text-align: center;">2026/03/01 10:00</td>
+                      <td style="text-align: center;">
+                        <i class="fas fa-edit edit-btn"></i>
+                        <i class="fas fa-trash delete-btn"></i>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="text-align: center;">#2</td>
+                      <td>Lucy_Xiao</td>
+                      <td>
+                        <span class="password-mask">・・・・・・・・</span>
+                        <span class="password-text" style="display: none;">123456</span>
+                        <i class="fas fa-eye password-toggle"></i>
+                      </td>
+                      <td>
+                        <span class="role-tag">IE</span>
+                      </td>
+                      <td style="text-align: center;">2026/03/02 14:30</td>
+                      <td style="text-align: center;">
+                        <i class="fas fa-edit edit-btn"></i>
+                        <i class="fas fa-trash delete-btn"></i>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="text-align: center;">#3</td>
+                      <td>Tom_Li</td>
+                      <td>
+                        <span class="password-mask">・・・・・・・・</span>
+                        <span class="password-text" style="display: none;">654321</span>
+                        <i class="fas fa-eye password-toggle"></i>
+                      </td>
+                      <td>
+                        <span class="role-tag">IE</span>
+                      </td>
+                      <td style="text-align: center;">2026/03/03 09:15</td>
+                      <td style="text-align: center;">
+                        <i class="fas fa-edit edit-btn"></i>
+                        <i class="fas fa-trash delete-btn"></i>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="empty-state" style="display: none;">
+                  <i class="fas fa-user-slash"></i>
+                  <div>暂无账号数据</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="role-card" data-role="production">
+            <div class="role-card-header">
+              <div class="role-card-left">
+                <div class="role-icon">
+                  <i class="fas fa-users-cog"></i>
+                </div>
+                <div class="role-info">
+                  <div class="role-name">生产管理</div>
+                  <div class="role-description">浏览SOP</div>
+                </div>
+              </div>
+              <div class="role-card-right">
+                <div class="account-count">已有账号：2 个</div>
+                <div class="expand-icon">
+                  <i class="fas fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+            <div class="role-card-content">
+              <div class="card-actions">
+                <div class="search-box">
+                  <input type="text" class="search-input" placeholder="搜索账号名称">
+                  <i class="fas fa-search search-icon"></i>
+                  <i class="fas fa-times-circle clear-icon" style="display: none;"></i>
+                </div>
+                <button class="add-account-btn">
+                  <i class="fas fa-user-plus"></i>
+                  新增账号
+                </button>
+              </div>
+              <div>
+                <table class="account-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 8%; text-align: center;">序号</th>
+                      <th style="width: 25%;">账号名称</th>
+                      <th style="width: 25%;">密码</th>
+                      <th style="width: 22%;">角色权限</th>
+                      <th style="width: 12%; text-align: center;">创建时间</th>
+                      <th style="width: 8%; text-align: center;">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="text-align: center;">#1</td>
+                      <td>MFG_Admin</td>
+                      <td>
+                        <span class="password-mask">・・・・・・・・</span>
+                        <span class="password-text" style="display: none;">123123</span>
+                        <i class="fas fa-eye password-toggle"></i>
+                      </td>
+                      <td>
+                        <span class="role-tag">生产管理</span>
+                      </td>
+                      <td style="text-align: center;">2026/03/01 11:00</td>
+                      <td style="text-align: center;">
+                        <i class="fas fa-edit edit-btn"></i>
+                        <i class="fas fa-trash delete-btn"></i>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="text-align: center;">#2</td>
+                      <td>Line_Super</td>
+                      <td>
+                        <span class="password-mask">・・・・・・・・</span>
+                        <span class="password-text" style="display: none;">123456</span>
+                        <i class="fas fa-eye password-toggle"></i>
+                      </td>
+                      <td>
+                        <span class="role-tag">生产管理</span>
+                      </td>
+                      <td style="text-align: center;">2026/03/02 15:45</td>
+                      <td style="text-align: center;">
+                        <i class="fas fa-edit edit-btn"></i>
+                        <i class="fas fa-trash delete-btn"></i>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="empty-state" style="display: none;">
+                  <i class="fas fa-user-slash"></i>
+                  <div>暂无账号数据</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="role-card" data-role="system">
+            <div class="role-card-header">
+              <div class="role-card-left">
+                <div class="role-icon">
+                  <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="role-info">
+                  <div class="role-name">系统管理</div>
+                  <div class="role-description">权限配置、系统对接、数据管理</div>
+                </div>
+              </div>
+              <div class="role-card-right">
+                <div class="account-count">已有账号：2 个</div>
+                <div class="expand-icon">
+                  <i class="fas fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+            <div class="role-card-content">
+              <div class="card-actions">
+                <div class="search-box">
+                  <input type="text" class="search-input" placeholder="搜索账号名称">
+                  <i class="fas fa-search search-icon"></i>
+                  <i class="fas fa-times-circle clear-icon" style="display: none;"></i>
+                </div>
+                <button class="add-account-btn">
+                  <i class="fas fa-user-plus"></i>
+                  新增账号
+                </button>
+              </div>
+              <div>
+                <table class="account-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 8%; text-align: center;">序号</th>
+                      <th style="width: 25%;">账号名称</th>
+                      <th style="width: 25%;">密码</th>
+                      <th style="width: 22%;">角色权限</th>
+                      <th style="width: 12%; text-align: center;">创建时间</th>
+                      <th style="width: 8%; text-align: center;">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td style="text-align: center;">#1</td>
+                      <td>Sys_Admin</td>
+                      <td>
+                        <span class="password-mask">・・・・・・・・</span>
+                        <span class="password-text" style="display: none;">123123</span>
+                        <i class="fas fa-eye password-toggle"></i>
+                      </td>
+                      <td>
+                        <span class="role-tag">系统管理</span>
+                      </td>
+                      <td style="text-align: center;">2026/03/01 09:00</td>
+                      <td style="text-align: center;">
+                        <i class="fas fa-edit edit-btn"></i>
+                        <i class="fas fa-trash delete-btn"></i>
+                      </td>
+                    </tr>
+                    <tr>
+                      <td style="text-align: center;">#2</td>
+                      <td>IT_Support</td>
+                      <td>
+                        <span class="password-mask">・・・・・・・・</span>
+                        <span class="password-text" style="display: none;">123456</span>
+                        <i class="fas fa-eye password-toggle"></i>
+                      </td>
+                      <td>
+                        <span class="role-tag">系统管理</span>
+                      </td>
+                      <td style="text-align: center;">2026/03/02 10:30</td>
+                      <td style="text-align: center;">
+                        <i class="fas fa-edit edit-btn"></i>
+                        <i class="fas fa-trash delete-btn"></i>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div class="empty-state" style="display: none;">
+                  <i class="fas fa-user-slash"></i>
+                  <div>暂无账号数据</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="addAccountModal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+          <div class="modal-header">
+            <div class="modal-title">
+              <i class="fas fa-user-plus"></i>
+              <span>新增账号</span>
+            </div>
+            <button class="modal-close">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <form class="account-form">
+              <div class="form-group">
+                <label class="form-label">账号名称</label>
+                <input type="text" class="form-input" id="accountName" placeholder="请输入账号名称">
+              </div>
+              <div class="form-group">
+                <label class="form-label">密码</label>
+                <div class="password-input-container">
+                  <input type="password" class="form-input" id="accountPassword" placeholder="请输入密码">
+                  <i class="fas fa-eye password-toggle"></i>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">确认密码</label>
+                <input type="password" class="form-input" id="confirmPassword" placeholder="请再次输入密码">
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-cancel">取消</button>
+            <button class="btn btn-confirm">确定</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal" id="deleteConfirmModal" style="display: none;">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+          <div class="modal-header">
+            <div class="modal-title">确认删除</div>
+            <button class="modal-close">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <p>确认删除该账号吗？删除后不可恢复</p>
+          </div>
+          <div class="modal-footer">
+            <button class="btn btn-cancel">取消</button>
+            <button class="btn btn-danger">确认删除</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <p>© 2026 Manufacturing Smart Ops · Powered by Gemini</p>
+    </footer>
+  </div>
+
+  <script>
+    let currentLang = 'zh-TW';
+    let currentUser = '';
+    let hasUnsavedAnalysis = false;
+
+    const translations = {
+      'zh-CN': {
+        'currentLanguage': '中文',
+        'loginTitle': '智能SOP系统',
+        'usernameLabel': '用户名',
+        'passwordLabel': '密码',
+        'loginBtn': '登录',
+        'loginError': '账号或密码错误，请重试',
+        'navElectronicSop': '电子作业指导书',
+        'navIEAnalysis': 'IE智能分析',
+        'navSystemConfig': '系统配置'
+      },
+      'zh-TW': {
+        'currentLanguage': '繁體',
+        'loginTitle': '智能SOP系統',
+        'usernameLabel': '用戶名',
+        'passwordLabel': '密碼',
+        'loginBtn': '登錄',
+        'loginError': '帳號或密碼錯誤，請重試',
+        'navElectronicSop': '電子作業指導書',
+        'navIEAnalysis': 'IE智能分析',
+        'navSystemConfig': '系統配置'
+      },
+      'en': {
+        'currentLanguage': 'English',
+        'loginTitle': 'Smart SOP System',
+        'usernameLabel': 'Username',
+        'passwordLabel': 'Password',
+        'loginBtn': 'Login',
+        'loginError': 'Username or password is incorrect, please try again',
+        'navElectronicSop': 'Electronic SOP',
+        'navIEAnalysis': 'IE Analysis',
+        'navSystemConfig': 'System Config'
+      },
+      'vi': {
+        'currentLanguage': 'Tiếng Việt',
+        'loginTitle': 'Hệ thống SOP thông minh',
+        'usernameLabel': 'Tên người dùng',
+        'passwordLabel': 'Mật khẩu',
+        'loginBtn': 'Đăng nhập',
+        'loginError': 'Tên người dùng hoặc mật khẩu không chính xác, vui lòng thử lại',
+        'navElectronicSop': 'SOP điện tử',
+        'navIEAnalysis': 'Phân tích IE',
+        'navSystemConfig': 'Cấu hình hệ thống'
+      }
+    };
+
+    const simplifiedToTraditional = {
+      '电': '電', '子': '子', '作': '作', '业': '業', '指': '指', '导': '導', '书': '書',
+      '智': '智', '能': '能', '分': '分', '析': '析', '系': '系', '统': '統', '配': '配',
+      '置': '置', '登': '登', '录': '錄', '账': '賬', '号': '號', '密': '密', '码': '碼',
+      '错': '錯', '误': '誤', '请': '請', '重': '重', '试': '試', '厂': '廠', '区': '區',
+      '客': '客', '户': '戶', '机': '機', '种': '種', '线': '線', '别': '別', '搜': '搜',
+      '索': '索', '文': '文', '创': '創', '建': '建', '时': '時', '间': '間', '查': '查',
+      '看': '看', '编': '編', '辑': '輯', '删': '刪', '除': '除', '新': '新', '增': '增',
+      '上': '上', '传': '傳', '视': '視', '频': '頻', '开': '開', '始': '始', '草': '草',
+      '稿': '稿', '站': '站', '步': '步', '骤': '驟', '识': '識', '保': '保', '存': '存',
+      '更': '更', '改': '改', '返': '返', '回': '回', '取': '取', '消': '消', '确': '確',
+      '认': '認', '权': '權', '限': '限', '管': '管', '理': '理', '员': '員', '设': '設',
+      '备': '備', '语': '語', '言': '言', '简': '簡', '繁': '繁', '体': '體', '中': '中',
+      '标': '標', '准': '準', '序': '序', '号': '號', '键': '鍵', '动': '動', '作': '作',
+      '质': '質', '量': '量', '重': '重', '点': '點', '扫': '掃', '描': '描', '签': '簽',
+      '标': '標', '签': '籤', '包': '包', '装': '裝', '箱': '箱', '撕': '撕', '底': '底',
+      '纸': '紙', '对': '對', '粘': '粘', '贴': '貼', '完': '完', '成': '成', '码': '碼',
+      '工': '工', '具': '具', '手': '手', '持': '持', '静': '靜', '电': '電', '手': '手',
+      '套': '套', '输': '輸', '入': '入', '输': '輸', '出': '出', '版': '版', '本': '本',
+      '产': '產', '品': '品', '检': '檢', '验': '驗', '审': '審', '批': '批', '准': '準',
+      '异': '異', '常': '常', '报': '報', '警': '警', '监': '監', '控': '控', '测': '測',
+      '试': '試', '调': '調', '整': '整', '修': '修', '复': '復', '换': '換', '更': '更',
+      '换': '換', '备': '備', '件': '件', '维': '維', '护': '護', '养': '養', '清': '清',
+      '洁': '潔', '洗': '洗', '润': '潤', '滑': '滑', '检': '檢', '查': '查', '记': '記',
+      '录': '錄', '表': '表', '单': '單', '据': '據', '报': '報', '表': '表', '图': '圖',
+      '纸': '紙', '文': '文', '档': '檔', '资': '資', '料': '料', '信': '信', '息': '息',
+      '详': '詳', '细': '細', '描': '描', '述': '述', '说': '說', '明': '明', '注': '註',
+      '释': '釋', '备': '備', '注': '註', '提': '提', '示': '示', '警': '警', '告': '告',
+      '错': '錯', '误': '誤', '失': '失', '败': '敗', '成': '成', '功': '功', '状': '狀',
+      '态': '態', '进': '進', '行': '行', '等': '等', '待': '待', '处': '處', '理': '理',
+      '中': '中', '已': '已', '未': '未', '启': '啟', '用': '用', '禁': '禁', '停': '停',
+      '止': '止', '运': '運', '转': '轉', '暂': '暫', '无': '無', '空': '空', '满': '滿',
+      '载': '載', '超': '超', '过': '過', '低': '低', '高': '高', '正': '正', '常': '常',
+      '紧': '緊', '急': '急', '优': '優', '先': '先', '级': '級', '类': '類', '型': '型',
+      '名': '名', '称': '稱', '编': '編', '号': '號', '值': '值', '范': '範', '围': '圍',
+      '单': '單', '位': '位', '数': '數', '据': '據', '源': '源', '目': '目', '标': '標',
+      '结': '結', '果': '果', '原': '原', '因': '因', '方': '方', '法': '法', '式': '式',
+      '样': '樣', '模': '模', '板': '板', '规': '規', '则': '則', '条': '條', '件': '件',
+      '选': '選', '项': '項', '设': '設', '定': '定', '参': '參', '数': '數', '属': '屬',
+      '性': '性', '功': '功', '能': '能', '模': '模', '块': '塊', '菜': '菜', '单': '單',
+      '栏': '欄', '导': '導', '航': '航', '页': '頁', '面': '面', '窗': '窗', '口': '口',
+      '对': '對', '话': '話', '框': '框', '按': '按', '钮': '鈕', '链': '鏈', '接': '接',
+      '图': '圖', '片': '片', '像': '像', '显': '顯', '示': '示', '隐': '隱', '藏': '藏',
+      '展': '展', '开': '開', '收': '收', '起': '起', '折': '折', '叠': '疊', '滚': '滾',
+      '动': '動', '滑': '滑', '块': '塊', '进': '進', '度': '度', '条': '條', '状': '狀',
+      '态': '態', '栏': '欄', '标': '標', '题': '題', '内': '內', '容': '容', '区': '區',
+      '域': '域', '边': '邊', '框': '框', '样': '樣', '式': '式', '颜': '顏', '色': '色',
+      '背': '背', '景': '景', '前': '前', '景': '景', '字': '字', '体': '體', '大': '大',
+      '小': '小', '粗': '粗', '细': '細', '斜': '斜', '下': '下', '划': '劃', '线': '線',
+      '删': '刪', '除': '除', '插': '插', '入': '入', '附': '附', '加': '加', '关': '關',
+      '联': '聯', '引': '引', '用': '用', '导': '導', '出': '出', '打': '打', '印': '印',
+      '预': '預', '览': '覽', '缩': '縮', '放': '放', '旋': '旋', '转': '轉', '移': '移',
+      '动': '動', '复': '復', '制': '製', '粘': '粘', '贴': '貼', '剪': '剪', '切': '切',
+      '撤': '撤', '销': '銷', '恢': '恢', '复': '復', '历': '歷', '史': '史', '记': '記',
+      '录': '錄', '日': '日', '期': '期', '时': '時', '间': '間', '年': '年', '月': '月',
+      '周': '週', '今': '今', '昨': '昨', '明': '明', '后': '後', '前': '前', '天': '天',
+      '小': '小', '时': '時', '分': '分', '秒': '秒', '总': '總', '计': '計', '合': '合',
+      '共': '共', '累': '累', '加': '加', '平': '平', '均': '均', '最': '最', '大': '大',
+      '小': '小', '值': '值', '率': '率', '比': '比', '例': '例', '百': '百', '分': '分',
+      '千': '千', '万': '萬', '亿': '億', '元': '元', '角': '角', '分': '分', '美': '美',
+      '元': '元', '欧': '歐', '元': '元', '日': '日', '元': '元', '英': '英', '镑': '鎊',
+      '人': '人', '民': '民', '币': '幣', '港': '港', '币': '幣', '台': '台', '币': '幣',
+      '韩': '韓', '元': '元', '卢': '盧', '比': '比', '卢': '盧', '布': '布', '法': '法',
+      '郎': '郎', '马': '馬', '克': '克', '瑞': '瑞', '士': '士', '法': '法', '郎': '郎',
+      '澳': '澳', '元': '元', '加': '加', '元': '元', '新': '新', '西': '西', '兰': '蘭',
+      '元': '元', '新': '新', '加': '加', '坡': '坡', '元': '元', '印': '印', '度': '度',
+      '卢': '盧', '比': '比', '俄': '俄', '罗': '羅', '斯': '斯', '卢': '盧', '布': '布',
+      '巴': '巴', '西': '西', '雷': '雷', '亚': '亞', '尔': '爾', '墨': '墨', '西': '西',
+      '哥': '哥', '比': '比', '索': '索', '南': '南', '非': '非', '兰': '蘭', '特': '特'
+    };
+
+    function convertToTraditional(text) {
+      return text.split('').map(char => simplifiedToTraditional[char] || char).join('');
+    }
+
+    function applyChineseConversion() {
+      const allTextElements = document.querySelectorAll('span:not(.fa), div:not(.fa), p:not(.fa), h1:not(.fa), h2:not(.fa), h3:not(.fa), h4:not(.fa), h5:not(.fa), h6:not(.fa), label:not(.fa), button:not(.fa), a:not(.fa), li:not(.fa), td:not(.fa), th:not(.fa)');
+      
+      allTextElements.forEach(el => {
+        if (!el.classList.contains('fa')) {
+          if (el.childNodes.length > 0) {
+            el.childNodes.forEach(node => {
+              if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+                if (currentLang === 'zh-TW') {
+                  node.textContent = convertToTraditional(node.textContent);
+                }
+              }
+            });
+          }
+        }
+      });
+    }
+
+    const loginPage = document.getElementById('loginPage');
+    const app = document.getElementById('app');
+    const loginBtn = document.getElementById('loginBtn');
+    const username = document.getElementById('username');
+    const password = document.getElementById('password');
+    const loginError = document.getElementById('loginError');
+
+    loginBtn.addEventListener('click', function() {
+      if (username.value === 'Howarde_Qiu' && password.value === '123123') {
+        loginPage.style.display = 'none';
+        app.style.display = 'block';
+        loginError.textContent = '';
+        currentUser = username.value;
+        
+        navItems.forEach(nav => nav.classList.remove('active'));
+        document.querySelector('[data-section="electronic-sop"]').classList.add('active');
+        
+        Object.values(sections).forEach(sec => {
+          if (sec) sec.classList.remove('active');
+        });
+        if (sections['electronic-sop']) {
+          sections['electronic-sop'].classList.add('active');
+        }
+        
+        if (currentLang === 'zh-TW' || currentLang === 'zh-CN') {
+          applyChineseConversion();
+        }
+      } else {
+        loginError.textContent = '账号或密码错误，请重试';
+      }
+    });
+
+    const languageSwitch = document.getElementById('languageSwitch');
+    const languageDropdown = document.getElementById('languageDropdown');
+    const languageOptions = document.querySelectorAll('.language-option');
+
+    const fontFamilies = {
+      'zh-CN': "'Microsoft YaHei', '微软雅黑', sans-serif",
+      'zh-TW': "'Microsoft JhengHei', '微軟正黑體', sans-serif",
+      'en': "'Segoe UI', 'Arial', sans-serif",
+      'vi': "'Arial', 'Tahoma', sans-serif"
+    };
+
+    languageSwitch.addEventListener('click', function() {
+      languageDropdown.classList.toggle('active');
+    });
+
+    languageOptions.forEach(option => {
+      option.addEventListener('click', function() {
+        const lang = this.getAttribute('data-lang');
+        currentLang = lang;
+        
+        languageOptions.forEach(opt => opt.classList.remove('active'));
+        this.classList.add('active');
+        
+        document.getElementById('currentLanguage').textContent = translations[lang]['currentLanguage'];
+        
+        document.body.style.fontFamily = fontFamilies[lang];
+        
+        const textElements = document.querySelectorAll('.nav-text, .section-title, .card, .sop-list-cell, .sop-view-meta-label, .sop-view-meta-value, .sop-view-steps-col, .action-title, .action-description, .key-point-item, .filter-label, .config-label, .info-label, .content-label, button, label, p, li, td, th, h1, h2, h3, h4, h5, h6');
+        textElements.forEach(el => {
+          if (!el.classList.contains('fa') && !el.querySelector('.fa')) {
+            el.style.fontFamily = fontFamilies[lang];
+          }
+        });
+        
+        updateTranslations();
+        
+        if (lang === 'zh-TW' || lang === 'zh-CN') {
+          applyChineseConversion();
+        }
+        
+        languageDropdown.classList.remove('active');
+      });
+    });
+
+    function updateTranslations() {
+      const elements = document.querySelectorAll('[id]');
+      elements.forEach(element => {
+        const key = element.id;
+        if (translations[currentLang][key]) {
+          element.textContent = translations[currentLang][key];
+        }
+      });
+    }
+
+    const navItems = document.querySelectorAll('.nav-item');
+    const sections = {
+      'electronic-sop': document.getElementById('electronicSopSection'),
+      'ie-analysis': document.getElementById('ieAnalysisSection'),
+      'system-config': document.getElementById('systemConfigSection')
+    };
+    const uploadAnalysisSection = document.getElementById('uploadAnalysisSection');
+    const draftSection = document.getElementById('draftSection');
+
+    navItems.forEach(item => {
+      item.addEventListener('click', function(e) {
+        e.preventDefault();
+        const section = this.getAttribute('data-section');
+        
+        if (section === 'system-config' && currentUser !== 'Howarde_Qiu') {
+          alert('您没有权限管理模块的访问权限，请联系系统管理员');
+          navItems.forEach(nav => nav.classList.remove('active'));
+          document.querySelector('[data-section="electronic-sop"]').classList.add('active');
+          
+          Object.values(sections).forEach(sec => {
+            if (sec) sec.classList.remove('active');
+          });
+          if (sections['electronic-sop']) {
+            sections['electronic-sop'].classList.add('active');
+          }
+          return;
+        }
+        
+        navItems.forEach(nav => nav.classList.remove('active'));
+        this.classList.add('active');
+        
+        Object.values(sections).forEach(sec => {
+          if (sec) sec.classList.remove('active');
+        });
+        if (sections[section]) {
+          sections[section].classList.add('active');
+        }
+        
+        if (section === 'ie-analysis') {
+          uploadAnalysisSection.style.display = 'flex';
+          draftSection.style.display = 'block';
+          if (hasUnsavedAnalysis) {
+            stationEditor.classList.add('active');
+          }
+        } else {
+          uploadAnalysisSection.style.display = 'none';
+          draftSection.style.display = 'none';
+          stationEditor.classList.remove('active');
+        }
+      });
+    });
+
+    const sopListView = document.getElementById('sopListView');
+    const sopView = document.getElementById('sopView');
+    const sopEditView = document.getElementById('sopEditView');
+    const backToSopList = document.getElementById('backToSopList');
+    const backToSopView = document.getElementById('backToSopView');
+    const editSopBtn = document.getElementById('editSopBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const saveEditBtn = document.getElementById('saveEditBtn');
+    const viewButtons = document.querySelectorAll('.sop-action-btn.view');
+    const editButtons = document.querySelectorAll('.sop-action-btn.edit');
+    const deleteButtons = document.querySelectorAll('.sop-action-btn.delete');
+    const uploadButtons = document.querySelectorAll('.sop-action-btn.upload');
+    const exportButtons = document.querySelectorAll('.sop-action-btn.export');
+    const sopSearchBtn = document.getElementById('sopSearchBtn');
+
+    viewButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        sopListView.style.display = 'none';
+        sopView.style.display = 'block';
+        sopEditView.classList.remove('active');
+      });
+    });
+
+    uploadButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (confirm('确定要上传此SOP吗？')) {
+          alert('上传中...');
+          setTimeout(function() {
+            alert('上传完成！');
+          }, 1000);
+        }
+      });
+    });
+
+    exportButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (confirm('确定要导出此SOP吗？')) {
+          alert('导出中...');
+          setTimeout(function() {
+            alert('导出完成！');
+          }, 1000);
+        }
+      });
+    });
+
+    backToSopList.addEventListener('click', function() {
+      sopView.style.display = 'none';
+      sopEditView.classList.remove('active');
+      sopListView.style.display = 'block';
+    });
+
+    editSopBtn.addEventListener('click', function() {
+      sopView.style.display = 'none';
+      sopEditView.classList.add('active');
+    });
+
+    backToSopView.addEventListener('click', function() {
+      sopEditView.classList.remove('active');
+      sopView.style.display = 'block';
+    });
+
+    cancelEditBtn.addEventListener('click', function() {
+      sopEditView.classList.remove('active');
+      sopView.style.display = 'block';
+    });
+
+    saveEditBtn.addEventListener('click', function() {
+      alert('更改已保存');
+      sopEditView.classList.remove('active');
+      sopListView.style.display = 'block';
+    });
+
+    editButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        sopListView.style.display = 'none';
+        sopEditView.classList.add('active');
+      });
+    });
+
+    deleteButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (confirm('确定要删除这个作业指导书吗？')) {
+          alert('作业指导书已删除');
+        }
+      });
+    });
+
+    sopSearchBtn.addEventListener('click', function() {
+      const plant = document.getElementById('plantFilter').value;
+      const process = document.getElementById('processFilter').value;
+      const customer = document.getElementById('customerFilter').value;
+      const model = document.getElementById('modelFilter').value;
+      const line = document.getElementById('lineFilter').value;
+      alert('搜索条件：厂区=' + plant + ', 制程=' + process + ', 客户=' + customer + ', 机种=' + model + ', 线别=' + line);
+    });
+
+    const fileInput = document.getElementById('video-upload');
+    const uploadPlaceholder = document.getElementById('uploadPlaceholder');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const videoElement = videoPlayer.querySelector('video');
+    const startAnalysisBtn = document.getElementById('startAnalysisBtn');
+    const stationEditor = document.getElementById('stationEditor');
+    const modelSelect = document.getElementById('modelSelect');
+
+    fileInput.addEventListener('change', function(e) {
+      if (e.target.files && e.target.files[0]) {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          videoElement.src = e.target.result;
+          uploadPlaceholder.style.display = 'none';
+          videoPlayer.classList.add('active');
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    const playBtn = document.querySelector('.control-btn:first-child');
+    let isPlaying = false;
+
+    playBtn.addEventListener('click', function() {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        playBtn.innerHTML = '<i class="fas fa-pause"></i>';
+        videoElement.play();
+      } else {
+        playBtn.innerHTML = '<i class="fas fa-play"></i>';
+        videoElement.pause();
+      }
+    });
+
+    startAnalysisBtn.addEventListener('click', function() {
+      if (!videoElement.src) {
+        alert('请先上传视频文件');
+        return;
+      }
+
+      if (!modelSelect.value) {
+        alert('请选择分析模型');
+        return;
+      }
+
+      startAnalysisBtn.classList.add('analyzing');
+      startAnalysisBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>正在智能分析...</span>';
+      startAnalysisBtn.disabled = true;
+
+      setTimeout(() => {
+        stationEditor.classList.add('active');
+        startAnalysisBtn.classList.remove('analyzing');
+        startAnalysisBtn.innerHTML = '<i class="fas fa-check"></i><span>分析完成</span>';
+        hasUnsavedAnalysis = true;
+        stationEditor.scrollIntoView({ behavior: 'smooth' });
+      }, 3000);
+    });
+
+    const stepsHeader = document.querySelector('.steps-header');
+    const stepItems = document.querySelectorAll('.step-item');
+    let areStepsExpanded = true;
+
+    stepsHeader.addEventListener('click', function() {
+      areStepsExpanded = !areStepsExpanded;
+      this.querySelector('div:last-child').textContent = areStepsExpanded ? '▼' : '▶';
+      stepItems.forEach(item => {
+        item.style.display = areStepsExpanded ? 'block' : 'none';
+      });
+    });
+
+    const saveBtn = document.getElementById('saveBtn');
+    saveBtn.addEventListener('click', function() {
+      alert('更改已保存');
+      hasUnsavedAnalysis = false;
+      stationEditor.classList.remove('active');
+      uploadPlaceholder.style.display = 'flex';
+      videoPlayer.classList.remove('active');
+      videoElement.src = '';
+      startAnalysisBtn.innerHTML = '<i class="fas fa-play"></i><span>开始分析</span>';
+      startAnalysisBtn.disabled = false;
+      modelSelect.value = '';
+    });
+
+    const draftSaveButtons = document.querySelectorAll('.draft-list-item .draft-action-btn.save');
+    const draftEditButtons = document.querySelectorAll('.draft-list-item .draft-action-btn.edit');
+    const draftDeleteButtons = document.querySelectorAll('.draft-list-item .draft-action-btn.delete');
+
+    draftSaveButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (confirm('确定要将此草稿保存到电子作业指导书吗？')) {
+          alert('草稿已成功保存到电子作业指导书！');
+        }
+      });
+    });
+
+    draftEditButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        stationEditor.classList.add('active');
+        stationEditor.scrollIntoView({ behavior: 'smooth' });
+      });
+    });
+
+    draftDeleteButtons.forEach(btn => {
+      btn.addEventListener('click', function() {
+        if (confirm('确定要删除这个草稿吗？')) {
+          alert('草稿已删除');
+        }
+      });
+    });
+
+    const draftSearchBtn = document.getElementById('draftSearchBtn');
+    draftSearchBtn.addEventListener('click', function() {
+      const plant = document.getElementById('draftPlantFilter').value;
+      const process = document.getElementById('draftProcessFilter').value;
+      const customer = document.getElementById('draftCustomerFilter').value;
+      const model = document.getElementById('draftModelFilter').value;
+      alert('搜索条件：厂区=' + plant + ', 制程=' + process + ', 客户别=' + customer + ', 机种=' + model);
+    });
+
+    const actionColumns = document.querySelectorAll('.sop-view-step-item .sop-view-steps-col:nth-child(2)');
+    actionColumns.forEach(column => {
+      const playLabel = column.querySelector('.play-label');
+      if (playLabel) {
+        column.addEventListener('mouseenter', function() {
+          playLabel.style.display = 'block';
+        });
+        column.addEventListener('mouseleave', function() {
+          playLabel.style.display = 'none';
+        });
+      }
+    });
+
+    const roleCards = document.querySelectorAll('.role-card');
+    roleCards.forEach(card => {
+      const header = card.querySelector('.role-card-header');
+      const content = card.querySelector('.role-card-content');
+      const expandIcon = card.querySelector('.expand-icon i');
+      
+      header.addEventListener('click', function() {
+        roleCards.forEach(otherCard => {
+          if (otherCard !== card) {
+            otherCard.querySelector('.role-card-content').classList.remove('expanded');
+            otherCard.querySelector('.expand-icon i').classList.remove('expanded');
+          }
+        });
+        
+        content.classList.toggle('expanded');
+        expandIcon.classList.toggle('expanded');
+      });
+    });
+
+    const passwordToggles = document.querySelectorAll('.password-toggle');
+    passwordToggles.forEach(toggle => {
+      toggle.addEventListener('click', function() {
+        const passwordMask = this.parentElement.querySelector('.password-mask');
+        const passwordText = this.parentElement.querySelector('.password-text');
+        
+        if (passwordMask.style.display !== 'none') {
+          passwordMask.style.display = 'none';
+          passwordText.style.display = 'inline';
+          this.classList.remove('fa-eye');
+          this.classList.add('fa-eye-slash');
+        } else {
+          passwordMask.style.display = 'inline';
+          passwordText.style.display = 'none';
+          this.classList.remove('fa-eye-slash');
+          this.classList.add('fa-eye');
+        }
+      });
+    });
+
+    const searchInputs = document.querySelectorAll('.role-card .search-input');
+    searchInputs.forEach(input => {
+      input.addEventListener('input', function() {
+        const searchTerm = this.value.toLowerCase();
+        const table = this.closest('.role-card-content').querySelector('.account-table');
+        const rows = table.querySelectorAll('tbody tr');
+        const emptyState = this.closest('.role-card-content').querySelector('.empty-state');
+        let hasResults = false;
+        
+        rows.forEach(row => {
+          const accountName = row.querySelector('td:nth-child(2)').textContent.toLowerCase();
+          if (accountName.includes(searchTerm)) {
+            row.style.display = '';
+            hasResults = true;
+          } else {
+            row.style.display = 'none';
+          }
+        });
+        
+        if (hasResults) {
+          table.style.display = '';
+          emptyState.style.display = 'none';
+        } else {
+          table.style.display = 'none';
+          emptyState.style.display = 'flex';
+        }
+        
+        const clearIcon = this.parentElement.querySelector('.clear-icon');
+        if (this.value) {
+          clearIcon.style.display = 'block';
+        } else {
+          clearIcon.style.display = 'none';
+        }
+      });
+    });
+
+    const clearIcons = document.querySelectorAll('.role-card .clear-icon');
+    clearIcons.forEach(icon => {
+      icon.addEventListener('click', function() {
+        const searchInput = this.parentElement.querySelector('.search-input');
+        searchInput.value = '';
+        searchInput.dispatchEvent(new Event('input'));
+      });
+    });
+
+    const addAccountBtns = document.querySelectorAll('.add-account-btn');
+    const addAccountModal = document.getElementById('addAccountModal');
+    const modalCloseBtns = document.querySelectorAll('.modal-close');
+    const cancelBtns = document.querySelectorAll('.btn-cancel');
+    const confirmBtns = document.querySelectorAll('.btn-confirm');
+    const deleteConfirmModal = document.getElementById('deleteConfirmModal');
+    
+    addAccountBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        addAccountModal.style.display = 'flex';
+      });
+    });
+    
+    modalCloseBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        this.closest('.modal').style.display = 'none';
+      });
+    });
+    
+    cancelBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        this.closest('.modal').style.display = 'none';
+      });
+    });
+    
+    confirmBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        const modal = this.closest('.modal');
+        modal.style.display = 'none';
+        alert('操作成功');
+      });
+    });
+    
+    const deleteBtns = document.querySelectorAll('.delete-btn');
+    deleteBtns.forEach(btn => {
+      btn.addEventListener('click', function() {
+        deleteConfirmModal.style.display = 'flex';
+      });
+    });
+    
+    const deleteConfirmBtn = document.querySelector('.btn-danger');
+    if (deleteConfirmBtn) {
+      deleteConfirmBtn.addEventListener('click', function() {
+        deleteConfirmModal.style.display = 'none';
+        alert('删除成功');
+      });
+    }
+
+    function init() {
+      updateTranslations();
+    }
+
+    init();
+  </script>
+</body>
+</html>
